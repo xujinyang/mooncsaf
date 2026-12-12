@@ -7,7 +7,7 @@ This is a local preflight tool, not a certificate. Targets: OASIS CSAF 2.0, NIST
 - Source: [oasis-tcs/csaf](https://github.com/oasis-tcs/csaf/tree/e8fdccc765bca69456a91daa6a847288803164c1/csaf_2.0/test/validator/data), commit `e8fdccc765bca69456a91daa6a847288803164c1`. No fixture bodies or modified index in this repository.
 - Index SHA-256: `920cea0e039fe9e61cace0d9500b87cf87f873ca03b3ee27c6c01efe6c3b07e0`. Section 6 has 33 mandatory, 20 optional and 11 informative families. The index replaces umbrella 6.1.27 with 11 separate IDs, hence 74 rows.
 - For every entry, the Python driver launches a fresh native `harness-eval` process with only the document path. The validator sees content, never the expected result. The driver requires the named rule for `failures` and forbids that exact rule for `valid`. Unrelated diagnostics are neither required nor mistaken for that rule. A separate comparison checks the entry's `valid` boolean against the absence of blocking findings. Optional and informative failures need not invalidate a document.
-- Duplicate/misplaced cases, missing files, unindexed fixtures, changed layer totals, process errors, malformed output and timeout are not passes. Run `moon build --target native` then `python3 scripts/run_oasis_harness.py --out _build/oasis.json`. Default data directory: `../csaf-spec/csaf_2.0/test/validator/data`. The strict command returns 1 for any discrepancy; see [raw output](verification.log).
+- Run `bash scripts/build-cli.sh` before using the release CLI. Both tools accept `--spec-dir` pointing to the Git checkout (default `../csaf-spec`). They check HEAD, the index hash, tracked changes under the data directory, indexed paths, rule counts and group totals. Strict exit 0 means no discrepancies, 1 means discrepancies, 2 means invocation, input or evaluation failure (including malformed output, nonzero process exit or timeout).
 
 | Group | Named rule | Validity | Both |
 |---|---:|---:|---:|
@@ -18,11 +18,46 @@ This is a local preflight tool, not a certificate. Targets: OASIS CSAF 2.0, NIST
 
 ## Discrepancies
 
-1. `optional/oasis_csaf_tc-csaf_2_0-2021-6-2-08-02.json`: MD5 is the only distinct algorithm so 6.2.8 fires as required. Two MD5 entries in the same file also trigger mandatory 6.1.25. Index valid=true, validator false.
-2. `optional/oasis_csaf_tc-csaf_2_0-2021-6-2-09-02.json`: the same problem with two SHA-1 entries. 6.2.9 fires, as does 6.1.25. Index valid=true, validator false. Suppressing either duplicate diagnostic just to match the aggregate bit would weaken the mandatory check.
-3. `informative/oasis_csaf_tc-csaf_2_0-2021-6-3-06-02.json`: an acknowledgment points to an ordinary HTTPS path whose response cannot be inferred offline. The expected 6.3.6 does not fire. No HTTP request was made and the path is not a special case. Unknown responses do not establish reachability. Library users may pass independently collected HTTP results via `http_status`; the official run supplied none.
+All paths below are relative to `csaf_2.0/test/validator/data/` at the commit above. The three entries are in their named rule's `failures` group, **each with `valid: true`**. SHA-256 values refer to the unmodified files, not exported JSON.
 
-CI runs that same strict driver, retains the JSON artifact and separately checks for **new** discrepancy signatures with `scripts/check_baseline.py`. Its allowances concern rule/validity/error-code combinations and maximum counts, not filenames. It does not alter the validator or report. A green baseline check is not a perfect strict result.
+| Relative path | SHA-256 | Named rule: expected → observed | Validity: expected → observed |
+|---|---|---|---|
+| `optional/oasis_csaf_tc-csaf_2_0-2021-6-2-08-02.json` | `c3f1cafe77863d9b7edb55b851a9bddc7c30d73dbc4845743bc01eaacf1d7e34` | 6.2.8: yes → yes | true → false (6.1.25) |
+| `optional/oasis_csaf_tc-csaf_2_0-2021-6-2-09-02.json` | `ee68f53993052b0fc1d83a88fe094bacaf5b27a9395aa6170096af3fcdd763f3` | 6.2.9: yes → yes | true → false (6.1.25) |
+| `informative/oasis_csaf_tc-csaf_2_0-2021-6-3-06-02.json` | `3d522f79d4264fe3cbbc9afa9971efab2da575d4d394fe8ad249642ef1d097ea` | 6.3.6: yes → no | true → true |
+
+### Hash evidence
+
+In **each** optional file, `hashes[0].filename` is `product_a.so`. The following are the actual RFC 6901 pointers in both inputs:
+
+| JSON Pointer | 6-2-08-02 | 6-2-09-02 |
+|---|---|---|
+| `/product_tree/full_product_names/0/product_identification_helper/hashes/0/file_hashes/0/algorithm` | `md5` | `sha1` |
+| `/product_tree/full_product_names/0/product_identification_helper/hashes/0/file_hashes/1/algorithm` | `md5` | `sha1` |
+
+Only the index **under** `file_hashes` changes; the parent is the same `hashes/0/file_hashes` array. The second pointer receives both the mandatory 6.1.25 error (repeated algorithm) and the separate 6.2.8 or 6.2.9 warning (one distinct weak algorithm). The error alone blocks validity. See [CSAF 2.0 §§6.1.25, 6.2.8 and 6.2.9](https://docs.oasis-open.org/csaf/csaf/v2.0/os/csaf-v2.0-os.html). The implementation in `csaf/products.mbt` starts a new set for every file, not for each document.
+
+Run `moon test csaf/evidence_test.mbt --target native --deny-warn`. Five synthetic controls run with **both** MD5 and SHA-1 (W); S is SHA-256. A slash separates files. The tests construct documents in memory, without fixture paths, and assert full diagnostic pointers and whole-document validity.
+
+| Contents | Duplicate error | Weak-only warning |
+|---|---|---|
+| W | none | file 0 |
+| W,W with different values | file 0 | file 0 |
+| W,S or S,W | none | none |
+| W / W | none | files 0 and 1 |
+| W,S / W,W | file 1 | file 1 |
+
+### Offline HTTP evidence
+
+The informative input points to an ordinary HTTPS path at `/document/acknowledgments/0/urls/0`. Text describing a response is not an observation. Neither the CLI nor the harness fetches it or supplies a status. Its state is **unknown / not evaluated**, not reachable. The absence of a 6.3.6 finding alone does not distinguish success from unknown.
+
+A sixth, separate test injects `http_status` keyed by an invented non-self URL: 200, 204, 299, 301 and 399 satisfy §6.3.6; 199, 400, 404 and 503 give one informational finding at that pointer without invalidating the document. An absent key (including an unrelated observation) gives no finding. Locally recognizable invalid hosts such as the reserved `.invalid` suffix are a separate case. No synthetic evidence is supplied to the 239 upstream cases.
+
+### Strict run and regression policy
+
+Run the [verification commands](../README.md#verification) from the repository root. Inspect a single case with `_build/bin/csaf-check harness-eval "$spec/csaf_2.0/test/validator/data/$relative_path"`, setting `relative_path` from the table. The strict job **stays failed** at exit 1. CI always attempts a separate report check and uploads the raw log, exit status and completed JSON (if produced). It does not mark the strict result successful.
+
+`scripts/check_baseline.py` never runs the validator. It verifies all 239 identities, the pinned index expectations, diagnostic evidence, consistency of both flags, and **exact equality** with the three named deviations above, including the duplicate pointers. Even an improvement requires review and a smaller baseline. The additional blocking-rule digest guards against extra errors on already-invalid documents: SHA-256 of Python `json.dumps({filename: errors, ...}, sort_keys=True).encode()` for nonempty error lists (89 documents, 128 errors at `e94e9bc`). It is a local regression guard, not an OASIS oracle. Only update after reviewing individual changes. A different strict status, crash, incomplete report or changed signature fails the gate.
 
 ## What the checks cover
 
