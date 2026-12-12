@@ -83,18 +83,39 @@ fn metrics(
 }
 
 ///|
-fn base_score(metric : Map[String, String], v2 : Bool) -> Double {
+fn base_score(
+  metric : Map[String, String],
+  v2 : Bool,
+  environment~ : String = "",
+) -> Double {
   fn weight(key : String) -> Double {
-    match metric[key] {
+    let multiplier = if environment == "" {
+      1.0
+    } else {
+      match metric.get(key + "R").unwrap_or("") {
+        "L" => 0.5
+        "H" => if v2 { 1.51 } else { 1.5 }
+        _ => 1.0
+      }
+    }
+    multiplier *
+    (match metric[key] {
       "L" => 0.22
       "H" => 0.56
       "P" => 0.275
       "C" => 0.660
       _ => 0.0
-    }
+    })
   }
-  let impact = 1.0 -
+  let raw = 1.0 -
     (1.0 - weight("C")) * (1.0 - weight("I")) * (1.0 - weight("A"))
+  let impact = if environment == "" {
+    raw
+  } else if v2 {
+    raw.min(10.0 / 10.41)
+  } else {
+    raw.min(0.915)
+  }
   if impact <= 0.0 {
     return 0.0
   }
@@ -122,7 +143,9 @@ fn base_score(metric : Map[String, String], v2 : Bool) -> Double {
       10.0
   }
   let changed = metric["S"] == "C"
-  let damage = if changed {
+  let damage = if changed && environment == "3.1" {
+    7.52 * (impact - 0.029) - 3.25 * @math.pow(impact * 0.9731 - 0.02, 13.0)
+  } else if changed {
     7.52 * (impact - 0.029) - 3.25 * @math.pow(impact - 0.02, 15.0)
   } else {
     6.42 * impact
@@ -195,76 +218,21 @@ fn check_cvss(
       "CVSS base calculation or severity mismatch",
     )
   }
-  let fields = if v2 {
-    [
-      ("AV", "accessVector"),
-      ("AC", "accessComplexity"),
-      ("Au", "authentication"),
-    ]
-  } else {
-    [
-      ("AV", "attackVector"),
-      ("AC", "attackComplexity"),
-      ("PR", "privilegesRequired"),
-      ("UI", "userInteraction"),
-      ("S", "scope"),
-    ]
-  }
-  fields.append([
-    ("C", "confidentialityImpact"),
-    ("I", "integrityImpact"),
-    ("A", "availabilityImpact"),
-  ])
-  for (key, field) in fields {
-    let explicit = @base.text(item, field)
-    let expected = match (key, metric[key]) {
-      ("AV", "A") => "ADJACENT_NETWORK"
-      ("AV", "N") => "NETWORK"
-      ("AV", "P") => "PHYSICAL"
-      ("AV", _) => "LOCAL"
-      ("Au", "M") => "MULTIPLE"
-      ("Au", "S") => "SINGLE"
-      ("UI", "R") => "REQUIRED"
-      ("S", "C") => "CHANGED"
-      ("S", _) => "UNCHANGED"
-      (_, "N") => "NONE"
-      (_, "H") => "HIGH"
-      (_, "M") => "MEDIUM"
-      (_, "P") => "PARTIAL"
-      (_, "C") => "COMPLETE"
-      _ => "LOW"
+  explicit_metrics(item, metric, path, v2, out)
+  let factor = temporal_factor(metric, v2)
+  let temporal = rounded(computed * factor, v2)
+  let environmental = environmental_score(metric, ver, factor)
+  for (key, value) in [("temporal", temporal), ("environmental", environmental)] {
+    if @base.field(item, key + "Score") is Number(actual, ..) && actual != value {
+      out.add("6.1.9", path + "/" + key + "Score", "CVSS score mismatch")
     }
-    if !explicit.is_empty() &&
-      explicit != expected &&
-      !(expected == "ADJACENT_NETWORK" && explicit == "ADJACENT") {
-      out.add("6.1.10", path + "/" + field, "CVSS metric contradicts vector")
+    if !v2 &&
+      @base.field(item, key + "Severity") is String(actual) &&
+      actual != severity(value) {
+      out.add("6.1.9", path + "/" + key + "Severity", "CVSS severity mismatch")
     }
   }
-  if fixed {
-    let zero = if @base.field(item, "environmentalScore") is Number(value, ..) {
-      value == 0.0
-    } else if v2 {
-      metric.get("TD") == Some("N") ||
-      @base.text(item, "targetDistribution") == "NONE" ||
-      score == 0.0
-    } else {
-      [
-        ("C", "modifiedConfidentialityImpact"),
-        ("I", "modifiedIntegrityImpact"),
-        ("A", "modifiedAvailabilityImpact"),
-      ]
-      .iter()
-      .all(fn(pair) {
-        let (key, field) = pair
-        let code = metric.get("M" + key).unwrap_or("X")
-        let explicit = @base.text(item, field)
-        code == "N" ||
-        explicit == "NONE" ||
-        (code == "X" && explicit == "" && metric[key] == "N")
-      })
-    }
-    if !zero {
-      out.add("6.2.19", path, "Fixed product without zero environmental score")
-    }
+  if fixed && environmental != 0.0 {
+    out.add("6.2.19", path, "Fixed product without zero environmental score")
   }
 }

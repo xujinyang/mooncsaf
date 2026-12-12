@@ -21,6 +21,9 @@ fn[T] usage() -> T {
 ///|
 async fn read_file(path : String) -> String {
   try {
+    if !(@fs.kind(path) is Regular) {
+      stop(@base.diagnostic("io", "", "Expected a regular file"))
+    }
     let input = @fs.open(path, mode=ReadOnly)
     defer input.close()
     let size = input.size()
@@ -101,6 +104,9 @@ async fn main {
       }
       let source = read_file(path)
       let report = match @base.decode(source) {
+        Ok(Object(obj)) if obj.contains("document") &&
+          (obj.contains("statements") || obj.contains("@context")) =>
+          stop(@base.diagnostic("format", "", "Ambiguous input format"))
         Ok(Object(obj)) if !obj.contains("document") &&
           (obj.contains("statements") || obj.contains("@context")) => {
           if profile != "" {

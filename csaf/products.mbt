@@ -38,7 +38,15 @@ fn Catalog::register_product(
     self.out.add("6.1.13", at + "/purl", "Invalid Package URL")
   }
   if !(@base.field(helper, "cpe") is Null) {
-    ignore(@cpe23.parse(@base.text(helper, "cpe"))) catch {
+    let binding = @base.text(helper, "cpe")
+    if binding.has_prefix("wfn:[") {
+      self.out.add(
+        "structure",
+        at + "/cpe",
+        "Expected CPE URI or formatted string",
+      )
+    }
+    ignore(@cpe23.parse(binding)) catch {
       _ => self.out.add("structure", at + "/cpe", "Invalid CPE binding")
     }
   }
