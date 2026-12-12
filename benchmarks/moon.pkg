@@ -1,0 +1,8 @@
+import {
+  "moonbitlang/core/bench",
+  "moonbitlang/core/env",
+  "username/mooncsaf/csaf",
+  "username/mooncsaf/cpe23",
+} for "test"
+
+supported_targets = "-all+native"
