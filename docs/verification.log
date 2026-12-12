@@ -1,3 +1,114 @@
+Clean detached checkout, 2026-12-12, WSL2 Ubuntu 24.04, local placeholder namespace.
+No pre-existing build directory. Paths normalized; trailing spaces removed.
+This transcript and ZIP digest refer to the revision below, before adding this log.
+The strict command returned 1; the independent baseline passed. No remote CI run.
+
+$ git rev-parse HEAD
+10bc3927127ab0047e12b9520cdd58879bd36adc
+$ moon version --all
+moon 0.1.20261207 (454d7df 2026-12-07) ~/.moon/bin/moon
+moonc v1.0.0-rc2+ca74ebe6d (2026-12-04) ~/.moon/bin/moonc
+moonrun 0.1.20261207 (454d7df 2026-12-07) ~/.moon/bin/moonrun
+$ command -v node
+~/.local/bin/node
+$ readlink -f ~/.local/bin/node
+~/.local/opt/node22/bin/node
+$ node --version
+v22.14.0
+$ python3 --version
+Python 3.12.3
+$ gcc -dumpfullversion
+13.3.0
+$ moon info
+Finished. moon: ran 14 tasks, now up to date
+$ moon fmt
+Finished. moon: ran 41 tasks, now up to date
+$ git diff --exit-code
+$ moon fmt --check
+Finished. moon: ran 41 tasks, now up to date
+$ moon check --target all --deny-warn
+Finished. moon: ran 48 tasks, now up to date
+$ moon check --target native --deny-warn
+Finished. moon: no work to do
+$ moon test --target native --deny-warn
+Total tests: 28, passed: 28, failed: 0.
+$ moon build --target native
+Finished. moon: ran 35 tasks, now up to date
+Artifacts:
+  username/mooncsaf/cmd/csaf_check  native  <repo>/_build/native/debug/build/cmd/csaf_check/csaf_check.exe
+$ moon check --target wasm-gc --deny-warn
+Finished. moon: no work to do
+$ moon test --target wasm-gc --deny-warn
+Total tests: 28, passed: 28, failed: 0.
+$ moon build --target wasm-gc
+Finished. moon: ran 5 tasks, now up to date
+$ moon check --target js --deny-warn
+Finished. moon: no work to do
+$ moon test --target js --deny-warn
+Total tests: 28, passed: 28, failed: 0.
+$ moon build --target js
+Finished. moon: ran 5 tasks, now up to date
+$ bash scripts/build-cli.sh
+Finished. moon: ran 36 tasks, now up to date
+Artifacts:
+  username/mooncsaf/cmd/csaf_check  native  <repo>/_build/native/release/build/cmd/csaf_check/csaf_check.exe
+$ cmp _build/native/release/build/cmd/csaf_check/csaf_check.exe _build/bin/csaf-check
+$ sha256sum _build/bin/csaf-check
+4fdf0b47b87c9255720ab539777e7990a0511fa8147ace858e25b6140d873299  _build/bin/csaf-check
+$ python3 scripts/smoke_cli.py
+CLI smoke checks passed
+$ python3 scripts/registries.py --check <snapshots>/language-subtag-registry <snapshots>/1000.csv.zip
+Snapshot hashes, language bitmap and 956 CWE fingerprints verified
+$ python3 -u scripts/check_package.py
+Warning: 'repository' field is not set or empty in module manifest
+Running moon check ...
+Finished. moon: ran 15 tasks, now up to date
+Check passed
+Warning: 'repository' field is not set or empty in module manifest
+Running moon check ...
+Finished. moon: no work to do
+Check passed
+<repo>/_build/publish/username-mooncsaf-0.1.0.zip
+71 reviewed entries, all bytes match; ZIP SHA-256 e71cbee145dc49148fb1ed330e1ffb0e021c45edfae432d623873e8e79c1124a
+Finished. moon: ran 55 tasks, now up to date
+Total tests: 3, passed: 3, failed: 0.
+Local consumer of username/mooncsaf@0.1.0 (workspace, not registry)
+Total tests: 1, passed: 1, failed: 0.
+$ python3 scripts/run_oasis_harness.py --spec-dir <spec> --out _build/oasis.json
+OASIS commit e8fdccc765bca69456a91daa6a847288803164c1 index sha256 920cea0e039fe9e61cace0d9500b87cf87f873ca03b3ee27c6c01efe6c3b07e0
+MISMATCH {"rule": "6.2.8", "file": "oasis_csaf_tc-csaf_2_0-2021-6-2-08-02.json", "expected": true, "observed": true, "expected_valid": true, "observed_valid": false, "errors": ["6.1.25"], "target_pointers": ["/product_tree/full_product_names/0/product_identification_helper/hashes/0/file_hashes/1/algorithm"], "error_pointers": ["/product_tree/full_product_names/0/product_identification_helper/hashes/0/file_hashes/1/algorithm"], "rule_ok": true, "valid_ok": false}
+MISMATCH {"rule": "6.2.9", "file": "oasis_csaf_tc-csaf_2_0-2021-6-2-09-02.json", "expected": true, "observed": true, "expected_valid": true, "observed_valid": false, "errors": ["6.1.25"], "target_pointers": ["/product_tree/full_product_names/0/product_identification_helper/hashes/0/file_hashes/1/algorithm"], "error_pointers": ["/product_tree/full_product_names/0/product_identification_helper/hashes/0/file_hashes/1/algorithm"], "rule_ok": true, "valid_ok": false}
+MISMATCH {"rule": "6.3.6", "file": "oasis_csaf_tc-csaf_2_0-2021-6-3-06-02.json", "expected": true, "observed": false, "expected_valid": true, "observed_valid": true, "errors": [], "target_pointers": [], "error_pointers": [], "rule_ok": false, "valid_ok": true}
+mandatory: rule 147/147, validity 147/147, both 147/147
+optional: rule 51/51, validity 49/51, both 49/51
+informative: rule 40/41, validity 41/41, both 40/41
+74 rules; 239 documents; 3 discrepancies
+strict exit: 1
+$ python3 scripts/check_baseline.py --spec-dir <spec> --report _build/oasis.json --strict-exit 1
+OASIS commit e8fdccc765bca69456a91daa6a847288803164c1 index sha256 920cea0e039fe9e61cace0d9500b87cf87f873ca03b3ee27c6c01efe6c3b07e0
+Baseline verified: 239 records, exactly 3 known differences; strict exit remains 1.
+$ python3 scripts/bench_vendor.py --spec-dir <spec>
+cisco-sa-20180328-smi2.json 69204 compact bytes, 259 product IDs
+[username/mooncsaf] bench benchmarks/performance_test.mbt:2 ("bench CSAF synthetic 1000 products") ok
+time (mean ± σ)         range (min … max)
+   2.67 ms ±  38.89 µs     2.60 ms …   2.72 ms  in 10 ×     38 runs
+[username/mooncsaf] bench benchmarks/performance_test.mbt:17 ("bench supplied CSAF advisory") ok
+time (mean ± σ)         range (min … max)
+   1.17 ms ±  23.86 µs     1.14 ms …   1.22 ms  in 10 ×     84 runs
+[username/mooncsaf] bench benchmarks/performance_test.mbt:25 ("bench CPE pre-parsed comparison") ok
+time (mean ± σ)         range (min … max)
+ 568.69 ns ±  12.69 ns   550.23 ns … 586.75 ns  in 10 × 100000 runs
+Total tests: 3, passed: 3, failed: 0.
+$ git diff --exit-code
+$ git status --porcelain
+$ git -C <spec> status --porcelain
+$ sha256sum _build/oasis.json _build/package-list.txt
+cf7ee1bc50f730eb276755ec2fd1822b398e78751ad5dcfd2bc789ed3d43cfad  _build/oasis.json
+3d9c5b04a4e1f3842a32dfa925227cc783e4c5c4fe6fa355fa2731d218b27c62  _build/package-list.txt
+Clean run complete; strict exit retained in <evidence>/oasis.exit
+
+---
+
 Historical local run: e94e9bc (placeholder namespace, 22 blocks/backend).
 Not current installation or build instructions. See README.md for the release CLI and strict/baseline steps.
 
