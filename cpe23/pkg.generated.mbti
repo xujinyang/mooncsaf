@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "username/mooncsaf/cpe23"
+package "xujinyang/mooncsaf/cpe23"
 
 import {
   "moonbitlang/core/debug",

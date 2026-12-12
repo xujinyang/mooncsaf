@@ -5,6 +5,6 @@ import {
 }
 
 import {
-  "username/mooncsaf/cpe23",
-  "username/mooncsaf/csaf",
+  "xujinyang/mooncsaf/cpe23",
+  "xujinyang/mooncsaf/csaf",
 } for "test"

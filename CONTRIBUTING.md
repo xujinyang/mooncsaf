@@ -14,6 +14,6 @@ Run `python3 scripts/model.py ../csaf-spec/csaf_2.0 types` and the same command 
 
 ## Maintainer release checklist
 
-- Replace the placeholder `username/mooncsaf` in `moon.mod` and all `moon.pkg` imports, then update README examples and regenerate interfaces with `moon info`. Set repository metadata and confirm version, license and third-party terms. Keep historical verification logs identifiable as such.
+- Confirm the module namespace (`xujinyang/mooncsaf`), `repository` metadata, version, license and third-party terms across `moon.mod`, all `moon.pkg` imports, README examples and `moon info` interfaces before publishing. Keep historical verification logs (such as `docs/verification.log`) identifiable as such.
 - Review unsupported cases, synthetic examples, benchmark results, local author identity and the package file list. Do not include private input data, build products or the sibling fixture checkout. Run `python3 scripts/check_package.py` in a Git checkout. Review its release allowlist and synthetic example checksums whenever files change. Verify the three README tests and the local consumer before repeating the entire procedure with the final namespace.
 - Test from a clean checkout before any public release. Public hosting, signing, registry publication and competition registration are separate human actions.

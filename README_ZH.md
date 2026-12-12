@@ -65,7 +65,7 @@ python3 scripts/smoke_cli.py || exit 1
 python3 scripts/check_package.py
 ```
 
-包检查比对受控文件、`moon package --list` 与实际 ZIP 的成员及字节；另在临时目录解包，执行全目标检查、3 项 Native 文档测试和独立 `moon.work` 消费者导入。只核验本地占位包，不代表已通过 registry 安装。空 `repository` 警告须等本人提供真实公开仓库后处理。
+包检查比对受控文件、`moon package --list` 与实际 ZIP 的成员及字节；另在临时目录解包，执行全目标检查、3 项 Native 文档测试和独立 `moon.work` 消费者导入。只核验本地工作区包（`xujinyang/mooncsaf`），不代表已通过 registry 安装。
 
 **外部夹具（不入包）。** 可把 `spec` 改为其他检出根目录，不能指向其 data 子目录。仅首次获取需要联网；已存在的目录不会被覆盖。
 
@@ -112,4 +112,4 @@ python3 scripts/check_baseline.py --spec-dir "$spec" --strict-exit "$(cat _build
 
 [历史 Native release 基准](docs/benchmarks.md)（i5-12600KF）：真实 Cisco 示例 259 个产品 ID，紧凑输入平均 **1.22 ms**；**synthetic（合成）1,000 产品**平均 **2.70 ms**，不是厂商千产品样本。预解析 CPE 比较平均 **594.48 ns**，不是 CLI 吞吐保证。
 
-`username/mooncsaf` 为本地占位命名空间。详见[贡献指南](CONTRIBUTING.md)、[变更记录](CHANGELOG.md)和[第三方说明](THIRD_PARTY_NOTICES.md)。项目采用 Apache-2.0。
+模块命名空间为 `xujinyang/mooncsaf`（本地源码仓，尚未发布到 registry）。详见[贡献指南](CONTRIBUTING.md)、[变更记录](CHANGELOG.md)和[第三方说明](THIRD_PARTY_NOTICES.md)。项目采用 Apache-2.0。

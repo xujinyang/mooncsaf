@@ -65,7 +65,7 @@ python3 scripts/smoke_cli.py || exit 1
 python3 scripts/check_package.py
 ```
 
-The package check compares reviewed tracked files with `moon package --list` and the actual ZIP, down to member bytes. It extracts into a temporary directory, checks all targets, runs three native documentation tests and imports public APIs from a separate `moon.work` consumer. This tests a local placeholder, not a registry installation. The empty `repository` warning awaits a real public URL.
+The package check compares reviewed tracked files with `moon package --list` and the actual ZIP, down to member bytes. It extracts into a temporary directory, checks all targets, runs three native documentation tests and imports public APIs from a separate `moon.work` consumer. This tests a local workspace package (`xujinyang/mooncsaf`), not a registry installation.
 
 **External corpus (not shipped).** Change `spec` to another checkout root, not its data subdirectory. Only initial acquisition needs a network. An existing checkout is left untouched.
 
@@ -114,4 +114,4 @@ python3 scripts/check_baseline.py --spec-dir "$spec" --strict-exit "$(cat _build
 
 ## Development
 
-Use the APIs in [README.mbt.md](README.mbt.md); each package exports a generated `pkg.generated.mbti`. [Design](docs/design.md) explains scope and ordering. The module namespace `username/mooncsaf` is a local placeholder. See [Contributing](CONTRIBUTING.md) and [Changelog](CHANGELOG.md). Apache-2.0; [third-party notices](THIRD_PARTY_NOTICES.md).
+Use the APIs in [README.mbt.md](README.mbt.md); each package exports a generated `pkg.generated.mbti`. [Design](docs/design.md) explains scope and ordering. The module namespace is `xujinyang/mooncsaf` (local source checkout; not yet published to the registry). See [Contributing](CONTRIBUTING.md) and [Changelog](CHANGELOG.md). Apache-2.0; [third-party notices](THIRD_PARTY_NOTICES.md).

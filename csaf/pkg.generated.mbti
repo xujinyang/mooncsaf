@@ -1,9 +1,9 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "username/mooncsaf/csaf"
+package "xujinyang/mooncsaf/csaf"
 
 import {
   "moonbitlang/core/json",
-  "username/mooncsaf",
+  "xujinyang/mooncsaf",
 }
 
 // Values

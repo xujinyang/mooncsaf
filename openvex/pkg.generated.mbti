@@ -1,8 +1,8 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "username/mooncsaf/openvex"
+package "xujinyang/mooncsaf/openvex"
 
 import {
-  "username/mooncsaf",
+  "xujinyang/mooncsaf",
 }
 
 // Values
