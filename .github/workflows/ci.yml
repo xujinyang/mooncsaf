@@ -1,0 +1,41 @@
+name: mooncsaf
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [native, wasm-gc, js]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: moon version --all
+      - run: moon check --target ${{ matrix.target }} --deny-warn
+      - run: moon test --target ${{ matrix.target }} --deny-warn
+      - if: matrix.target == 'native'
+        run: |
+          moon fmt --check
+          moon build --target native
+          python3 scripts/smoke_cli.py
+      - if: matrix.target == 'native'
+        uses: actions/checkout@v4
+        with:
+          repository: oasis-tcs/csaf
+          ref: e8fdccc765bca69456a91daa6a847288803164c1
+          path: _build/oasis
+          persist-credentials: false
+      - if: matrix.target == 'native'
+        run: python3 scripts/check_baseline.py _build/oasis/csaf_2.0/test/validator/data
+      - if: always() && matrix.target == 'native'
+        uses: actions/upload-artifact@v4
+        with:
+          name: oasis-results
+          path: _build/oasis-ci.json

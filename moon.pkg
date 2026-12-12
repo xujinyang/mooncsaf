@@ -3,3 +3,8 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",
 }
+
+import {
+  "username/mooncsaf/cpe23",
+  "username/mooncsaf/csaf",
+} for "test"
