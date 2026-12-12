@@ -72,9 +72,7 @@ fn validate(text : String) -> Unit raise Invalid {
     } else if !escape && ch == '\\' {
       escape = true
     } else {
-      if suffix ||
-        (escape && (ch.is_ascii_alphabetic() || ch.is_ascii_digit())) ||
-        (!escape && !plain(ch)) {
+      if suffix || (escape && plain(ch)) || (!escape && !plain(ch)) {
         raise Syntax("invalid quoting or embedded wildcard")
       }
       body = true
@@ -263,9 +261,11 @@ pub fn parse(text : String) -> Wfn raise Invalid {
   if text.length() > 32768 {
     raise Syntax("name too long")
   }
-  if text.has_prefix("cpe:2.3:") {
+  if text.has_prefix("wfn:[") {
+    notation(text)
+  } else if text.has_prefix("cpe:2.3:") {
     unbind_fs(text)
-  } else if text.has_prefix("cpe:/") {
+  } else if text.length() >= 5 && text[:5].to_lower() == "cpe:/" {
     unbind_uri(text)
   } else {
     raise Syntax("unrecognized CPE binding")

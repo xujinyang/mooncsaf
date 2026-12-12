@@ -44,6 +44,7 @@ pub struct Wfn {
 }
 pub fn Wfn::formatted(Self) -> String
 pub fn Wfn::get(Self, String) -> Value?
+pub fn Wfn::notation(Self) -> String
 pub fn Wfn::uri(Self) -> String
 
 // Type aliases
