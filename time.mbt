@@ -90,5 +90,5 @@ pub fn instant(value : String) -> String? {
   }
   let seconds = days.to_int64() * 86400L +
     (hour * 3600 + (minute - offset) * 60 + second).to_int64()
-  Some(seconds.to_string().pad_start(12, '0') + "." + fraction)
+  Some(seconds.to_string().pad_start(12, '0') + "." + fraction.pad_end(44, '0'))
 }

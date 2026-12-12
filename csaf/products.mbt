@@ -65,7 +65,9 @@ fn Catalog::register_product(
           "Digest shorter than 64 characters",
         )
       }
-      if hashes.length() == 1 && (alg == "md5" || alg == "sha1") {
+      if pos == hashes.length() - 1 &&
+        seen.length() == 1 &&
+        (alg == "md5" || alg == "sha1") {
         self.out.add(
           if alg == "md5" {
             "6.2.8"
@@ -118,7 +120,13 @@ fn Catalog::branches(
           "<", ">", "after", "all", "before", "earlier", "later", "prior", "versions",
         ]
         .iter()
-        .any(fn(token) { name.contains(token) }) {
+        .any(fn(token) {
+          if token == "<" || token == ">" {
+            name.contains(token)
+          } else {
+            name.split(" ").contains(token[:])
+          }
+        }) {
         self.out.add("6.1.31", path + "/name", "Range used as a single version")
       }
       if name.has_prefix("v") &&

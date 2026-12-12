@@ -78,7 +78,7 @@ pub fn purl(value : String) -> String? {
       keys[label] = true
       pairs.push(label + "=" + val.to_owned())
     }
-    pairs.sort()
+    pairs.sort_by(fn(left, right) { left.lexical_compare(right) })
     result += "?" + pairs.join("&")
   }
   if fragments.length() == 2 {

@@ -19,7 +19,7 @@ repository = ""
 
 license = "Apache-2.0"
 
-keywords = ["csaf", "openvex", "cpe"]
+keywords = [ "csaf", "openvex", "cpe" ]
 
 preferred_target = "native"
 

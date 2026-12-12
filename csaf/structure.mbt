@@ -48,7 +48,7 @@ fn shape(node : Json, kind : String, path : String, out : @base.Report) -> Unit 
   let mut previous = ""
   for key, child in obj {
     let pointer = path + "/" + @base.segment(key)
-    if key < previous {
+    if key.lexical_compare(previous) < 0 {
       out.add("6.2.13", pointer, "Property is out of alphabetical order")
     }
     previous = key

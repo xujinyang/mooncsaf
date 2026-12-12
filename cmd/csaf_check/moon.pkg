@@ -1,0 +1,13 @@
+import {
+  "username/mooncsaf" @base,
+  "username/mooncsaf/csaf",
+  "username/mooncsaf/cpe23",
+  "moonbitlang/core/json",
+  "moonbitlang/core/env",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/async/fs",
+}
+
+supported_targets = "-all+native"
+
+pkgtype(kind: "executable")
