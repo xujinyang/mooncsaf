@@ -31,6 +31,7 @@ jobs:
           moon fmt --check
           bash scripts/build-cli.sh
           python3 scripts/smoke_cli.py
+          python3 scripts/check_package.py
   oasis:
     runs-on: ubuntu-latest
     steps:
