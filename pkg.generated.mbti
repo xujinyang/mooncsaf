@@ -1,0 +1,67 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "username/mooncsaf"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn decode(String, bounds? : Limits) -> Result[@json.Json, Diagnostic]
+
+pub fn diagnostic(String, String, String) -> Diagnostic
+
+pub fn digits(StringView) -> Bool
+
+pub fn field(@json.Json, String) -> @json.Json
+
+pub fn instant(String) -> String?
+
+pub fn items(@json.Json, String) -> Array[@json.Json]
+
+pub fn limits(bytes? : Int32, depth? : Int32, branches? : Int32, products? : Int32, vulnerabilities? : Int32, nodes? : Int32) -> Limits
+
+pub fn pointer(@json.Json, String) -> Result[@json.Json, Diagnostic]
+
+pub fn purl(String) -> String?
+
+pub fn report() -> Report
+
+pub fn segment(String) -> String
+
+pub fn strings(@json.Json, String) -> Array[String]
+
+pub fn text(@json.Json, String) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Diagnostic {
+  rule : String
+  pointer : String
+  severity : String
+  message : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Limits {
+  bytes : Int32
+  depth : Int32
+  branches : Int32
+  products : Int32
+  vulnerabilities : Int32
+  nodes : Int32
+}
+
+#derive(@json.ToJson)
+pub struct Report {
+  diagnostics : Array[Diagnostic]
+  // private fields
+}
+pub fn Report::add(Self, String, String, String) -> Unit
+pub fn Report::valid(Self) -> Bool
+
+// Type aliases
+
+// Traits
