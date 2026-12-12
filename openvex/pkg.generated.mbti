@@ -1,0 +1,45 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "username/mooncsaf/openvex"
+
+import {
+  "username/mooncsaf",
+}
+
+// Values
+pub fn parse(String, bounds? : @mooncsaf.Limits) -> Result[Document, @mooncsaf.Diagnostic]
+
+pub fn validate(String, bounds? : @mooncsaf.Limits) -> @mooncsaf.Report
+
+// Errors
+
+// Types and methods
+pub struct Document {
+  id : String
+  author : String
+  timestamp : String
+  version : Int32
+  statements : Array[Statement]
+}
+pub fn Document::project(Self) -> Array[@mooncsaf.VexStatement]
+
+pub struct Product {
+  id : String
+  identifiers : Map[String, String]
+  hashes : Map[String, String]
+  subcomponents : Array[Product]
+}
+
+pub struct Statement {
+  vulnerability : String
+  aliases : Array[String]
+  products : Array[Product]
+  timestamp : String
+  status : @mooncsaf.Status
+  justification : String
+  impact_statement : String
+  action_statement : String
+}
+
+// Type aliases
+
+// Traits

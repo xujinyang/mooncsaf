@@ -62,6 +62,33 @@ pub struct Report {
 pub fn Report::add(Self, String, String, String) -> Unit
 pub fn Report::valid(Self) -> Bool
 
+#derive(Eq, @debug.Debug)
+pub(all) enum Status {
+  Affected
+  NotAffected
+  Fixed
+  UnderInvestigation
+  Conflict
+}
+pub fn Status::label(Self) -> String
+pub impl @json.ToJson for Status
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct VexStatement {
+  format : String
+  document_id : String
+  publisher : String
+  timestamp : String
+  pointer : String
+  product : String
+  product_path : String
+  vulnerability_id : String
+  status : Status
+  justification : String
+  impact_statement : String
+  action_statement : String
+}
+
 // Type aliases
 
 // Traits

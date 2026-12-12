@@ -1,0 +1,4 @@
+import {
+  "username/mooncsaf" @base,
+  "username/mooncsaf/cpe23",
+}
