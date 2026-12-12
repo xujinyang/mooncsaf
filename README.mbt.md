@@ -42,4 +42,5 @@ test "a missing document is a structured error" {
 }
 ```
 
+These examples exercise the Native, Wasm-GC and JS core. The CLI is Native only.
 See the English and Chinese guides for CLI and triage examples.

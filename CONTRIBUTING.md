@@ -4,7 +4,7 @@ Use a local MoonBit toolchain compatible with the version in [the verification l
 
 1. Work on one rule family or package at a time. Include a small invented positive example and a negative counterexample. Keep identifiers, URLs and product names fictional. Never add branches on fixture names, paths, titles, tracking IDs or expected outputs.
 2. Keep the public model stable. Run `moon info && moon fmt` and inspect interface changes. Check `moon fmt --check` and `moon check --target all --deny-warn`.
-3. Run `moon test --target native`, `moon test --target wasm-gc` and `moon test --target js`. For CLI changes run `moon build --target native` and `python3 scripts/smoke_cli.py`.
+3. Run `moon test --target native`, `moon test --target wasm-gc` and `moon test --target js` with Linux Node 22 at `~/.local/bin/node` on PATH. Run `bash scripts/build-cli.sh` before `python3 scripts/smoke_cli.py`; a debug build is not sufficient.
 4. With the pinned corpus run the [strict harness](docs/conformance.md). Report targeted and whole-document differences separately. An improved count is not a reason to remove a correct mandatory finding. Never edit upstream cases to pass.
 5. For performance claims, include inputs, compiler version, backend, sampling details and the timed region. Do not compare a debug CLI to an in-process release benchmark.
 
@@ -15,5 +15,5 @@ Run `python3 scripts/model.py ../csaf-spec/csaf_2.0 types` and the same command 
 ## Maintainer release checklist
 
 - Replace the placeholder `username/mooncsaf` in `moon.mod` and all `moon.pkg` imports, then update README examples and regenerate interfaces with `moon info`. Set repository metadata and confirm version, license and third-party terms. Keep historical verification logs identifiable as such.
-- Review unsupported cases, synthetic examples, benchmark results, local author identity and the package file list. Do not include private input data, build products or the sibling fixture checkout.
+- Review unsupported cases, synthetic examples, benchmark results, local author identity and the package file list. Do not include private input data, build products or the sibling fixture checkout. Run `python3 scripts/check_package.py` in a Git checkout. Review its release allowlist and synthetic example checksums whenever files change. Verify the three README tests and the local consumer before repeating the entire procedure with the final namespace.
 - Test from a clean checkout before any public release. Public hosting, signing, registry publication and competition registration are separate human actions.

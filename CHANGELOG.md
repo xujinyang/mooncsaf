@@ -9,4 +9,7 @@
 - Ship a native command-line entry point, synthetic examples, three-target tests, executable documentation and native benchmarks.
 - Add strict independent OASIS harness and separate CI discrepancy tracking. Known limitations and the three observed differences are recorded in [the ledger](docs/conformance.md).
 
+- Verify the pinned corpus, preserve strict status independently of the exact three-case baseline, and test digest scope and supplied HTTP observations.
+- Verify registry snapshots, package bytes, extracted documentation and public imports from a second module.
+
 No registry release or remote publication is implied.

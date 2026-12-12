@@ -13,6 +13,23 @@
 
 See the generated interfaces in each directory; run `moon info` to refresh them. Library output is independent of files, wall-clock time, installed dictionaries and network availability.
 
+The library packages run on Native, Wasm-GC and JS. The filesystem CLI and benchmarks are **Native only**. See [the evidence ledger](conformance.md#offline-http-evidence) for the distinction between an observed success and an unknown HTTP result.
+
+## Source accounting
+
+Count physical lines in tracked `*.mbt` files (`git ls-files -z '*.mbt' | xargs -0 wc -l`), including blank lines and block delimiters. Exclude generated `*.mbti` interfaces, Python helpers, Markdown examples and external inputs. Classify benchmark files before test suffixes.
+
+| Category | Lines | Boundary |
+|---|---:|---|
+| Core algorithms and supporting implementation | 3,356 | Remaining library code, including parsing, diagnostics and the registry lookup functions; not a claim that every line is a handwritten algorithm |
+| Native-only CLI | 172 | `cmd/csaf_check/main.mbt` |
+| Derived records and metadata | 2,452 | `csaf/model.mbt` (297), `csaf/shapes.mbt` (1,194), first declaration through closing brace in `csaf/cwe.mbt` (959), first declaration in `csaf/languages.mbt` (2) |
+| Tests | 612 | Non-benchmark `*_test.mbt` and `*_wbtest.mbt` |
+| Benchmarks | 32 | `benchmarks/performance_test.mbt` |
+| Total | **6,624** | 5,980 implementation lines including CLI and derived blocks, plus tests and benchmarks |
+
+The derived count is block-based, not a byte-size estimate. In particular, the entire language bitmap occupies a single long declaration line plus its block delimiter.
+
 ## Parse and validate
 
 1. Check size and scan strings, escapes, punctuation and nesting before allocating a JSON tree. Core JSON rejects duplicate object keys. Object property insertion order is retained for 6.2.13. Use lexical comparison explicitly: default MoonBit string ordering considers length first.

@@ -33,9 +33,9 @@ The root package bounds JSON and supplies timestamps, pointers, reports and stat
 Tested in Ubuntu 24.04 WSL2 with MoonBit `0.1.20261207`, GCC 13, Python 3.12 and Linux Node 22. Python is for development tools only. The Linux native binary has a Moon-generated `.exe` suffix. Start at the repository root:
 
 ```sh
-export PATH="$HOME/.moon/bin:$PATH"
-moon build --target native --release
-install -D _build/native/release/build/cmd/csaf_check/csaf_check.exe _build/bin/csaf-check
+export PATH="$HOME/.local/bin:$HOME/.moon/bin:$PATH"
+"$HOME/.local/bin/node" --version
+bash scripts/build-cli.sh
 export PATH="$PWD/_build/bin:$PATH"
 csaf-check validate examples/csaf.json --profile csaf_vex --format md
 csaf-check validate examples/openvex.json --format json
@@ -48,15 +48,53 @@ csaf-check harness-eval examples/csaf.json
 
 ## Verification
 
-The test corpus is not vendored. Place `oasis-tcs/csaf` at `../csaf-spec`, revision `e8fdccc765bca69456a91daa6a847288803164c1`, or supply `--data PATH_TO_VALIDATOR_DATA`. Node must be on PATH for JS tests.
+Use a persistent Linux Node 22 installation (here `~/.local/bin/node`, v22.14.0), Git, MoonBit, GCC and Python 3.10+. Start from a Git checkout; no existing build tree is required. `build-cli.sh` builds native release before installing `_build/bin/csaf-check`. The smoke test and harness both use this copy.
 
 ```sh
-moon check --target all --deny-warn
-for backend in native wasm-gc js; do moon test --target "$backend" --deny-warn || exit 1; done
-moon fmt --check
-moon build --target native
-python3 scripts/smoke_cli.py
-python3 scripts/run_oasis_harness.py --out _build/oasis.json
+export PATH="$HOME/.local/bin:$HOME/.moon/bin:$PATH"
+test "$(node -p 'process.versions.node.split(".")[0]')" = 22 || exit 1
+moon version --all
+moon info && moon fmt --check || exit 1
+moon check --target all --deny-warn || exit 1
+for backend in native wasm-gc js; do
+  moon test --target "$backend" --deny-warn || exit 1
+  moon build --target "$backend" || exit 1
+done
+bash scripts/build-cli.sh || exit 1
+python3 scripts/smoke_cli.py || exit 1
+python3 scripts/check_package.py
+```
+
+The package check compares reviewed tracked files with `moon package --list` and the actual ZIP, down to member bytes. It extracts into a temporary directory, checks all targets, runs three native documentation tests and imports public APIs from a separate `moon.work` consumer. This tests a local placeholder, not a registry installation. The empty `repository` warning awaits a real public URL.
+
+**External corpus (not shipped).** Change `spec` to another checkout root, not its data subdirectory. Only initial acquisition needs a network. An existing checkout is left untouched.
+
+```sh
+spec=../csaf-spec
+if [ ! -e "$spec" ]; then
+  git init "$spec" &&
+  git -C "$spec" fetch --depth 1 https://github.com/oasis-tcs/csaf.git e8fdccc765bca69456a91daa6a847288803164c1 &&
+  git -C "$spec" checkout --detach FETCH_HEAD
+fi
+```
+
+Run these two blocks separately in interactive Bash. The first verifies HEAD, the index SHA-256 and the fixtures, and returns the strict process status (**1** today):
+
+```sh
+(
+  set +e
+  python3 scripts/run_oasis_harness.py --spec-dir "$spec" --out _build/oasis.json > _build/oasis.log 2>&1
+  result=$?
+  echo "$result" > _build/oasis.exit
+  cat _build/oasis.log
+  exit "$result"
+)
+```
+
+The second only reads completed results and the recorded status. The three discrepancies must match exactly, with no additions, omissions or substitutions. The strict job stays failed. This is not official certification.
+
+```sh
+python3 scripts/check_baseline.py --spec-dir "$spec" --strict-exit "$(cat _build/oasis.exit)"
 ```
 
 | OASIS group | Named rule | Overall validity | Both |
@@ -68,9 +106,11 @@ python3 scripts/run_oasis_harness.py --out _build/oasis.json
 
 **Strict harness exit: 1.** Two optional examples also violate mandatory rule 6.1.25. One informational example needs an HTTP observation that is unavailable offline. [All three differences and CI policy](docs/conformance.md#discrepancies). The index specifies one targeted rule and a validity bit, not an exhaustive diagnostic list.
 
-Local run: **22/22 test blocks per backend**, including three executable README blocks, a 140-case OpenVEX matrix and over 500 CPE punctuation round-trip assertions. [Command output](docs/verification.log).
+**28/28 test blocks per core backend**, including three executable README blocks, five digest-scope blocks and one three-state HTTP block. The 576 CPE punctuation round trips, 5×5 relation matrix, 140 OpenVEX and 48 triage combinations are within blocks. The 239 external documents and native-only CLI smoke tests are separate. [Verification log](docs/verification.log).
 
-Native release means on an i5-12600KF: **1.22 ms** for the compact 259-product Cisco example, **2.70 ms** for 1,000 synthetic products, **594.48 ns** per pre-parsed CPE comparison (~1.68 million/s). Run `python3 scripts/bench_vendor.py` with the same sibling corpus. These are local baselines, not performance guarantees.
+**6,624 tracked `*.mbt` physical lines**: 3,356 core implementation and helpers, 172 native CLI, 2,452 derived models and tables, 612 tests, 32 benchmarks. This is not a count of handwritten algorithms. [Counting method](docs/design.md#source-accounting).
+
+[Historical native release means](docs/benchmarks.md) on an i5-12600KF: **1.22 ms** for the compact Cisco example (259 product IDs), **2.70 ms** for **1,000 synthetic products**, **594.48 ns** per pre-parsed CPE comparison. The synthetic input is not a vendor document. These are not CLI throughput guarantees.
 
 ## Development
 
