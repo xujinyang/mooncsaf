@@ -1,0 +1,62 @@
+moon 0.1.20261207 (454d7df 2026-12-07) ~/.moon/bin/moon
+moonc v1.0.0-rc2+ca74ebe6d (2026-12-04) ~/.moon/bin/moonc
+moonrun 0.1.20261207 (454d7df 2026-12-07) ~/.moon/bin/moonrun
+v22.14.0
+Python 3.12.3
+13.3.0
+$ moon check --target all --deny-warn
+Finished. moon: ran 11 tasks, now up to date
+$ moon check --target native --deny-warn
+Finished. moon: no work to do
+$ moon test --target native --deny-warn
+Total tests: 22, passed: 22, failed: 0.
+$ moon build --target native
+Finished. moon: no work to do
+Artifacts:
+  username/mooncsaf/cmd/csaf_check  native  <repo>/_build/native/debug/build/cmd/csaf_check/csaf_check.exe
+$ moon check --target wasm-gc --deny-warn
+Finished. moon: no work to do
+$ moon test --target wasm-gc --deny-warn
+Total tests: 22, passed: 22, failed: 0.
+$ moon build --target wasm-gc
+Finished. moon: ran 5 tasks, now up to date
+$ moon check --target js --deny-warn
+Finished. moon: no work to do
+$ moon test --target js --deny-warn
+Total tests: 22, passed: 22, failed: 0.
+$ moon build --target js
+Finished. moon: ran 5 tasks, now up to date
+$ moon fmt --check
+Finished. moon: ran 40 tasks, now up to date
+$ python3 scripts/smoke_cli.py
+CLI smoke checks passed
+$ moon build --target native --release
+Finished. moon: ran 36 tasks, now up to date
+Artifacts:
+  username/mooncsaf/cmd/csaf_check  native  <repo>/_build/native/release/build/cmd/csaf_check/csaf_check.exe
+$ csaf-check triage --assets examples/assets.json --advisories examples/csaf.json examples/openvex.json
+{"decisions":[{"asset":"pkg:generic/widget@1.0","vulnerability_id":"DEMO-1","status":"conflict","evidence":[{"format":"csaf_vex","document_id":"notice-1","publisher":"Example","timestamp":"2026-03-01T10:00:00Z","pointer":"/vulnerabilities/0/product_status/known_not_affected/0","product":"pkg:generic/widget@1.0","product_path":"combined / installed_on:platform / app","vulnerability_id":"DEMO-1","status":"not_affected","justification":"component_not_present","impact_statement":"","action_statement":""},{"format":"openvex","document_id":"https://example.org/vex/2","publisher":"Example","timestamp":"2026-03-01T12:00:00+02:00","pointer":"/statements/0","product":"pkg:generic/widget@1.0","product_path":"/statements/0/products/0","vulnerability_id":"DEMO-1","status":"fixed","justification":"","impact_statement":"","action_statement":""}]}],"statements":2}
+
+$ python3 scripts/run_oasis_harness.py --out _build/oasis.json
+index sha256 920cea0e039fe9e61cace0d9500b87cf87f873ca03b3ee27c6c01efe6c3b07e0
+MISMATCH {"rule": "6.2.8", "file": "oasis_csaf_tc-csaf_2_0-2021-6-2-08-02.json", "expected": true, "observed": true, "expected_valid": true, "observed_valid": false, "errors": ["6.1.25"], "rule_ok": true, "valid_ok": false}
+MISMATCH {"rule": "6.2.9", "file": "oasis_csaf_tc-csaf_2_0-2021-6-2-09-02.json", "expected": true, "observed": true, "expected_valid": true, "observed_valid": false, "errors": ["6.1.25"], "rule_ok": true, "valid_ok": false}
+MISMATCH {"rule": "6.3.6", "file": "oasis_csaf_tc-csaf_2_0-2021-6-3-06-02.json", "expected": true, "observed": false, "expected_valid": true, "observed_valid": true, "errors": [], "rule_ok": false, "valid_ok": true}
+mandatory: rule 147/147, validity 147/147, both 147/147
+optional: rule 51/51, validity 49/51, both 49/51
+informative: rule 40/41, validity 41/41, both 40/41
+74 rules; 239 documents; 3 discrepancies
+strict exit: 1
+
+$ python3 scripts/bench_vendor.py
+cisco-sa-20180328-smi2.json 69204 compact bytes, 259 product IDs
+[username/mooncsaf] bench benchmarks/performance_test.mbt:2 ("bench CSAF synthetic 1000 products") ok
+time (mean ± σ)         range (min … max)
+   2.70 ms ±  59.40 µs     2.61 ms …   2.77 ms  in 10 ×     38 runs
+[username/mooncsaf] bench benchmarks/performance_test.mbt:17 ("bench supplied CSAF advisory") ok
+time (mean ± σ)         range (min … max)
+   1.22 ms ±  14.65 µs     1.20 ms …   1.25 ms  in 10 ×     84 runs
+[username/mooncsaf] bench benchmarks/performance_test.mbt:25 ("bench CPE pre-parsed comparison") ok
+time (mean ± σ)         range (min … max)
+ 594.48 ns ±   7.32 ns   586.84 ns … 608.60 ns  in 10 × 100000 runs
+Total tests: 3, passed: 3, failed: 0.
