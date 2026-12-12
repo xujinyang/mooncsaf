@@ -1,9 +1,10 @@
 """Reproduce the two offline constants from local IANA and MITRE downloads."""
+import argparse
 import csv
+import hashlib
 import io
 from pathlib import Path
 import re
-import sys
 import zipfile
 
 
@@ -36,9 +37,35 @@ def weaknesses(path):
                 yield row['CWE-ID'], value
 
 
+def check(language_file, catalog):
+    root = Path(__file__).resolve().parents[1]
+    for path, digest in (
+        (language_file, '8e63b8727190f7cf5749eab38213958292d08d81da84efadf252ad2186aad113'),
+        (catalog, 'b3b8fc1bb6e2398ce4f1a7b0f5f74949f6cd568a26190d203e1103c3aafa6ff5'),
+    ):
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise SystemExit(f'Snapshot changed: {path}; review before updating')
+    bitmap = (root / 'csaf/languages.mbt').read_text(encoding='utf-8')
+    if f'let registered = "{languages(language_file)}"' not in bitmap:
+        raise SystemExit('Primary language bitmap differs')
+    source = (root / 'csaf/cwe.mbt').read_text(encoding='utf-8')
+    labels = [(key, int(value)) for key, value in re.findall(r'"(\d+)": (\d+)L', source)]
+    if len(labels) != 956 or labels != list(weaknesses(catalog)):
+        raise SystemExit('CWE labels differ')
+    print('Snapshot hashes, language bitmap and 956 CWE fingerprints verified')
+
+
 if __name__ == '__main__':
-    print('let registered = "' + languages(Path(sys.argv[1])) + '"')
-    print('let cwe_labels : Map[String,Int64] = {')
-    for key, fingerprint in weaknesses(Path(sys.argv[2])):
-        print(f'  "{key}": {fingerprint}L,')
-    print('}')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('language_file', type=Path)
+    parser.add_argument('catalog', type=Path)
+    args = parser.parse_args()
+    if args.check:
+        check(args.language_file, args.catalog)
+    else:
+        print('let registered = "' + languages(args.language_file) + '"')
+        print('let cwe_labels : Map[String,Int64] = {')
+        for key, fingerprint in weaknesses(args.catalog):
+            print(f'  "{key}": {fingerprint}L,')
+        print('}')
