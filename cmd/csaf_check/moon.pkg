@@ -1,6 +1,8 @@
 import {
   "username/mooncsaf" @base,
   "username/mooncsaf/csaf",
+  "username/mooncsaf/openvex",
+  "username/mooncsaf/triage",
   "username/mooncsaf/cpe23",
   "moonbitlang/core/json",
   "moonbitlang/core/env",

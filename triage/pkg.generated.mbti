@@ -1,0 +1,28 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "username/mooncsaf/triage"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "username/mooncsaf",
+}
+
+// Values
+pub fn project(String, bounds? : @mooncsaf.Limits) -> Result[Array[@mooncsaf.VexStatement], @mooncsaf.Diagnostic]
+
+pub fn reconcile(Array[String], Array[@mooncsaf.VexStatement]) -> Result[Array[Decision], @mooncsaf.Diagnostic]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub struct Decision {
+  asset : String
+  vulnerability_id : String
+  status : @mooncsaf.Status
+  evidence : Array[@mooncsaf.VexStatement]
+}
+
+// Type aliases
+
+// Traits

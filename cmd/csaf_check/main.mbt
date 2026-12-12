@@ -100,7 +100,66 @@ async fn main {
         }
       }
       let source = read_file(path)
-      output(@csaf.validate(source, profile~), format, false)
+      let report = match @base.decode(source) {
+        Ok(Object(obj)) if !obj.contains("document") &&
+          (obj.contains("statements") || obj.contains("@context")) => {
+          if profile != "" {
+            usage()
+          }
+          @openvex.validate(source)
+        }
+        _ => @csaf.validate(source, profile~)
+      }
+      output(report, format, false)
+    }
+    ["triage", "--assets", path, "--advisories", .. files] => {
+      if files.is_empty() || files.length() > 128 {
+        usage()
+      }
+      let root = match @base.decode(read_file(path)) {
+        Ok(value) => value
+        Err(issue) => stop(issue)
+      }
+      guard root is Array(entries) else {
+        stop(
+          @base.diagnostic("assets", "", "Expected an array of asset strings"),
+        )
+      }
+      let assets = []
+      for index, value in entries {
+        guard value is String(asset) else {
+          stop(@base.diagnostic("asset", "/\{index}", "Expected asset string"))
+        }
+        assets.push(asset)
+      }
+      let statements = []
+      let mut remaining = 16777216
+      for file in files {
+        let source = read_file(file)
+        remaining -= @utf8.encode(source).length()
+        if remaining < 0 {
+          stop(
+            @base.diagnostic("limit.batch", "", "Advisory batch exceeds 16 MiB"),
+          )
+        }
+        match @triage.project(source) {
+          Err(issue) => stop({ ..issue, message: file + ": " + issue.message, })
+          Ok(values) => {
+            if statements.length() + values.length() > 50000 {
+              stop(@base.diagnostic("limit.batch", "", "Too many statements"))
+            }
+            statements.append(values)
+          }
+        }
+      }
+      match @triage.reconcile(assets, statements) {
+        Err(issue) => stop(issue)
+        Ok(decisions) =>
+          emit({
+            "decisions": @json.to_json(decisions),
+            "statements": statements.length(),
+          })
+      }
     }
     _ => usage()
   }

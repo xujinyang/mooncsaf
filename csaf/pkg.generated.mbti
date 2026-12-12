@@ -28,6 +28,7 @@ pub struct Advisory {
   product_tree : ProductTree?
   vulnerabilities : Array[Vulnerability]?
 }
+pub fn Advisory::project(Self) -> Result[Array[@mooncsaf.VexStatement], @mooncsaf.Diagnostic]
 
 #derive(@json.FromJson, @json.ToJson)
 pub struct AggregateSeverity {
