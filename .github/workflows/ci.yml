@@ -16,26 +16,54 @@ jobs:
       - uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: moon version --all
+          node-version: '22.14.0'
+      - run: |
+          mkdir -p "$HOME/.local/bin"
+          ln -s "$(command -v node)" "$HOME/.local/bin/node"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/node" --version
+          moon version --all
       - run: moon check --target ${{ matrix.target }} --deny-warn
       - run: moon test --target ${{ matrix.target }} --deny-warn
+      - run: moon build --target ${{ matrix.target }}
       - if: matrix.target == 'native'
         run: |
           moon fmt --check
-          moon build --target native
+          bash scripts/build-cli.sh
           python3 scripts/smoke_cli.py
-      - if: matrix.target == 'native'
-        uses: actions/checkout@v4
+  oasis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+      - run: bash scripts/build-cli.sh
+      - uses: actions/checkout@v4
         with:
           repository: oasis-tcs/csaf
           ref: e8fdccc765bca69456a91daa6a847288803164c1
           path: _build/oasis
           persist-credentials: false
-      - if: matrix.target == 'native'
-        run: python3 scripts/check_baseline.py _build/oasis/csaf_2.0/test/validator/data
-      - if: always() && matrix.target == 'native'
+      - name: Strict OASIS comparison (unmodified exit status)
+        id: strict
+        run: |
+          set +e
+          python3 scripts/run_oasis_harness.py --spec-dir _build/oasis > _build/oasis.log 2>&1
+          result=$?
+          set -e
+          echo "$result" > _build/oasis.exit
+          cat _build/oasis.log
+          exit "$result"
+      - name: Check exact offline baseline independently
+        if: always() && steps.strict.outcome != 'skipped'
+        run: python3 scripts/check_baseline.py --spec-dir _build/oasis --strict-exit "$(cat _build/oasis.exit)"
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: oasis-results
-          path: _build/oasis-ci.json
+          if-no-files-found: error
+          path: |
+            _build/oasis.json
+            _build/oasis.log
+            _build/oasis.exit

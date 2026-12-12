@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-BIN = ROOT / '_build/native/debug/build/cmd/csaf_check/csaf_check.exe'
+BIN = ROOT / '_build/bin/csaf-check'
 
 
 def run(*args, code=0):
