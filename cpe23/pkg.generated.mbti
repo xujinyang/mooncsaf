@@ -1,0 +1,51 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "username/mooncsaf/cpe23"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn compare_value(Value, Value) -> Relation raise Invalid
+
+pub fn compare_wfn(Wfn, Wfn) -> Relation raise Invalid
+
+pub fn parse(String) -> Wfn raise Invalid
+
+pub fn wfn(Map[String, Value]) -> Wfn raise Invalid
+
+// Errors
+#derive(@debug.Debug)
+pub(all) suberror Invalid {
+  Syntax(String)
+  Undefined(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum Relation {
+  Disjoint
+  Equal
+  Subset
+  Superset
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Value {
+  Any
+  Na
+  Text(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Wfn {
+  // private fields
+}
+pub fn Wfn::formatted(Self) -> String
+pub fn Wfn::get(Self, String) -> Value?
+pub fn Wfn::uri(Self) -> String
+
+// Type aliases
+
+// Traits
